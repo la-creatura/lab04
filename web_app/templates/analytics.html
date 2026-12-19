@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Аналітика{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Аналітика та візуалізація</h1>
+    <p>Зведена статистика на основі SQL-представлень, агрегатів та Matplotlib</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('export_report', fmt='excel') }}" class="btn btn-secondary">Excel (.xlsx)</a>
+    <a href="{{ url_for('export_report', fmt='pdf') }}" class="btn btn-secondary">PDF звіт</a>
+    <a href="{{ url_for('export_report', fmt='csv') }}" class="btn btn-secondary">CSV</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Помісячна виручка</h2></div>
+    {% if revenue_chart %}<img class="chart-img" src="data:image/png;base64,{{ revenue_chart }}" alt="Виручка">{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Статуси замовлень</h2></div>
+    {% if status_chart %}<img class="chart-img" src="data:image/png;base64,{{ status_chart }}" alt="Статуси">{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Виручка за механіками</h2></div>
+    {% if mechanic_chart %}<img class="chart-img" src="data:image/png;base64,{{ mechanic_chart }}" alt="Механіки">{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Дохід за категоріями послуг</h2></div>
+    {% if category_chart %}<img class="chart-img" src="data:image/png;base64,{{ category_chart }}" alt="Категорії">{% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Продуктивність механіків (VIEW)</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Механік</th><th>Всього</th><th>Завершено</th><th class="text-right">Виручка</th></tr></thead>
+        <tbody>
+          {% for m in mechanics %}
+          <tr>
+            <td><strong>{{ m.mechanic_name }}</strong><br><span class="muted">{{ m.specialization }}</span></td>
+            <td>{{ m.total_orders }}</td>
+            <td>{{ m.completed_orders }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(m.total_revenue) }} ₴</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Топ клієнтів (LTV)</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Клієнт</th><th>Авто</th><th>Замовлень</th><th class="text-right">Оплачено</th></tr></thead>
+        <tbody>
+          {% for c in top_clients %}
+          <tr>
+            <td><strong>{{ c.client_name }}</strong><br><span class="mono muted">{{ c.phone }}</span></td>
+            <td>{{ c.vehicles_count }}</td>
+            <td>{{ c.orders_count }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(c.total_paid) }} ₴</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вхід — AutoCare Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="brand" style="padding:0; margin-bottom:18px;">
+        <span class="brand-dot"></span>
+        <div>AutoCare Pro<small>Система обліку автосервісу</small></div>
+      </div>
+      <h1>Вхід у систему</h1>
+      <p class="subtitle">Увійдіть для роботи з замовленнями, складом та аналітикою.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alerts">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" data-validate="true">
+        <div class="form-field">
+          <label for="username">Логін</label>
+          <input id="username" name="username" type="text" required placeholder="admin">
+        </div>
+        <div class="form-field">
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:6px;">
+          Увійти
+        </button>
+      </form>
+
+      <p class="muted" style="margin-top:16px; font-size:0.86rem; text-align:center;">
+        Немає облікового запису? <a href="{{ url_for('register') }}">Зареєструватися</a>
+      </p>
+
+      <div class="demo-creds">
+        <strong>Демо-доступи:</strong><br>
+        <span class="mono">admin / admin123</span> — повний доступ<br>
+        <span class="mono">manager / manager123</span> — замовлення, клієнти, звіти<br>
+        <span class="mono">mechanic / mechanic123</span> — статуси та роботи<br>
+        <span class="mono">viewer / viewer123</span> — лише перегляд
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</body>
+</html>

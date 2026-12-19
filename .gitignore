@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv/
+venv/
+backups/*.sql
+backups/*.sql.gz
+*.log
+.DS_Store
+.idea/
+.vscode/

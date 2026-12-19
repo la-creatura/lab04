@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Нове замовлення{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Створення замовлення-наряду</h1>
+    <p>Оберіть транспортний засіб, призначте механіка та опишіть несправність</p>
+  </div>
+  <a href="{{ url_for('orders_list') }}" class="btn btn-secondary">← Назад</a>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <form method="post" data-validate="true">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="vehicle_id">Автомобіль *</label>
+        <select id="vehicle_id" name="vehicle_id" required>
+          <option value="">— Оберіть авто —</option>
+          {% for v in vehicles %}
+          <option value="{{ v.vehicle_id }}">
+            {{ v.make }} {{ v.model }} ({{ v.year }}) — {{ v.license_plate }} [{{ v.client_name }}]
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="mechanic_id">Механік</label>
+        <select id="mechanic_id" name="mechanic_id">
+          <option value="">— Не призначено —</option>
+          {% for m in mechanics %}
+          <option value="{{ m.mechanic_id }}">{{ m.first_name }} {{ m.last_name }} ({{ m.specialization }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+          {% for key, meta in status_meta.items() %}
+          <option value="{{ key }}">{{ meta[0] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="problem_description">Опис проблеми / робіт *</label>
+      <textarea id="problem_description" name="problem_description" rows="4" required data-rule="minlen" data-min="5" placeholder="Наприклад: стукіт у передній підвісці, планове ТО..."></textarea>
+    </div>
+
+    <div class="form-field">
+      <label for="notes">Примітки</label>
+      <textarea id="notes" name="notes" rows="2" placeholder="Додаткові побажання клієнта"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">Створити замовлення</button>
+      <a href="{{ url_for('orders_list') }}" class="btn btn-secondary">Скасувати</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

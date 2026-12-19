@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Замовлення-наряди{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Замовлення-наряди</h1>
+    <p>Пошук, фільтрація за статусом та сортування замовлень</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('export_report', fmt='excel') }}" class="btn btn-secondary">Excel</a>
+    <a href="{{ url_for('export_report', fmt='pdf') }}" class="btn btn-secondary">PDF</a>
+    {% if user.role in ('admin', 'manager') %}
+    <a href="{{ url_for('order_new') }}" class="btn btn-primary">+ Нове замовлення</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="Пошук: клієнт, авто, номер..." style="min-width:260px;">
+    <select name="status">
+      <option value="">Усі статуси</option>
+      {% for key, meta in status_meta.items() %}
+        <option value="{{ key }}" {{ 'selected' if status == key else '' }}>{{ meta[0] }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Спочатку нові</option>
+      <option value="oldest" {{ 'selected' if sort == 'oldest' else '' }}>Спочатку старі</option>
+      <option value="amount_desc" {{ 'selected' if sort == 'amount_desc' else '' }}>Сума: за спаданням</option>
+      <option value="amount_asc" {{ 'selected' if sort == 'amount_asc' else '' }}>Сума: за зростанням</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Фільтрувати</button>
+    <a href="{{ url_for('orders_list') }}" class="btn btn-secondary">Скинути</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Клієнт</th>
+          <th>Автомобіль</th>
+          <th>Механік</th>
+          <th>Статус</th>
+          <th class="text-right">Сума</th>
+          <th>Дата</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        {% set label, cls = status_meta.get(o.status, (o.status, 'badge-blue')) %}
+        <tr>
+          <td class="mono">#{{ o.order_id }}</td>
+          <td>
+            <strong>{{ o.client_name }}</strong><br>
+            <span class="muted">{{ o.client_phone }}</span>
+          </td>
+          <td>
+            {{ o.vehicle_name }}<br>
+            <span class="mono muted">{{ o.license_plate }}</span>
+          </td>
+          <td>{{ o.mechanic_name }}</td>
+          <td><span class="badge {{ cls }}">{{ label }}</span></td>
+          <td class="text-right mono">{{ "%.2f"|format(o.total_amount) }} ₴</td>
+          <td class="muted">{{ o.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="text-right">
+            <a href="{{ url_for('order_detail', order_id=o.order_id) }}" class="btn btn-secondary btn-sm">Відкрити</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="muted">Замовлень за заданими критеріями не знайдено.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Замовлення #{{ order.order_id }}{% endblock %}
+
+{% block content %}
+{% set label, cls = status_meta.get(order.status, (order.status, 'badge-blue')) %}
+<div class="topbar">
+  <div>
+    <h1>Замовлення #{{ order.order_id }} <span class="badge {{ cls }}" style="vertical-align:middle; margin-left:8px;">{{ label }}</span></h1>
+    <p>{{ order.vehicle_name }} • <span class="mono">{{ order.license_plate }}</span> • Клієнт: {{ order.client_name }} ({{ order.client_phone }})</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('orders_list') }}" class="btn btn-secondary">← До списку</a>
+    {% if user.role == 'admin' %}
+    <form method="post" action="{{ url_for('order_delete', order_id=order.order_id) }}" data-confirm="Видалити замовлення #{{ order.order_id }}?">
+      <button type="submit" class="btn btn-danger">Видалити</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card amber">
+    <div class="kpi-label">Загальна сума (автотригер)</div>
+    <div class="kpi-value">{{ "%.2f"|format(order.total_amount) }} ₴</div>
+  </div>
+  <div class="kpi-card green">
+    <div class="kpi-label">Оплачено</div>
+    <div class="kpi-value">{{ "%.2f"|format(order.paid_amount) }} ₴</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Механік</div>
+    <div class="kpi-value" style="font-size:1.15rem;">{{ order.mechanic_name }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Послуг / Запчастин</div>
+    <div class="kpi-value">{{ order.services_count }} / {{ order.parts_count }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Опис робіт та керування статусом</h2></div>
+    <p style="margin-bottom:12px;">{{ order.problem_description }}</p>
+    {% if order.notes %}<p class="muted" style="margin-bottom:16px;">Примітки: {{ order.notes }}</p>{% endif %}
+
+    {% if user.role in ('admin', 'manager', 'mechanic') and order.status not in ('completed', 'cancelled') %}
+    <form method="post" action="{{ url_for('order_update_status', order_id=order.order_id) }}" class="filters">
+      <select name="status">
+        {% for key, meta in status_meta.items() %}
+          <option value="{{ key }}" {{ 'selected' if order.status == key else '' }}>{{ meta[0] }}</option>
+        {% endfor %}
+      </select>
+      <select name="mechanic_id">
+        <option value="">Без зміни механіка</option>
+        {% for m in mechanics %}
+          <option value="{{ m.mechanic_id }}" {{ 'selected' if order.mechanic_id == m.mechanic_id else '' }}>{{ m.full_name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Оновити</button>
+    </form>
+    {% endif %}
+
+    {% if user.role in ('admin', 'manager') and order.status not in ('completed', 'cancelled') and order.total_amount > 0 %}
+    <hr style="border-color:var(--border); margin:16px 0;">
+    <form method="post" action="{{ url_for('order_complete', order_id=order.order_id) }}" class="filters">
+      <select name="payment_method">
+        <option value="card">Оплата карткою</option>
+        <option value="cash">Готівка</option>
+        <option value="bank_transfer">Безготівковий переказ</option>
+      </select>
+      <button type="submit" class="btn btn-success">Завершити та оплатити</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Історія змін статусу (Тригер)</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Дата</th><th>Було</th><th>Стало</th><th>Користувач</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td class="muted">{{ h.changed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ h.old_status or '—' }}</td>
+            <td><span class="badge badge-blue">{{ h.new_status }}</span></td>
+            <td class="mono">{{ h.changed_by }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">Змін ще не зафіксовано.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Послуги</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Послуга</th><th>К-сть</th><th class="text-right">Ціна</th><th class="text-right">Сума</th></tr></thead>
+        <tbody>
+          {% for s in services %}
+          <tr>
+            <td><strong>{{ s.name }}</strong><br><span class="muted">{{ s.category_name }}</span></td>
+            <td>{{ s.quantity }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(s.price_at_order) }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(s.line_total) }} ₴</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">Послуги ще не додані.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if user.role in ('admin', 'manager', 'mechanic') and order.status not in ('completed', 'cancelled') %}
+    <form method="post" action="{{ url_for('order_add_service', order_id=order.order_id) }}" class="filters" style="margin-top:14px;">
+      <select name="service_id" style="flex:1; min-width:200px;" required>
+        <option value="">+ Додати послугу</option>
+        {% for s in all_services %}
+        <option value="{{ s.service_id }}">{{ s.name }} ({{ "%.0f"|format(s.base_price) }} ₴)</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="quantity" value="1" min="1" style="width:76px;">
+      <button type="submit" class="btn btn-primary btn-sm">Додати</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Запчастини (процедура зі списанням)</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Запчастина</th><th>К-сть</th><th class="text-right">Ціна</th><th class="text-right">Сума</th></tr></thead>
+        <tbody>
+          {% for p in parts %}
+          <tr>
+            <td><strong>{{ p.name }}</strong><br><span class="mono muted">{{ p.sku }}</span></td>
+            <td>{{ p.quantity }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(p.unit_price_at_order) }}</td>
+            <td class="text-right mono">{{ "%.2f"|format(p.line_total) }} ₴</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">Запчастини ще не додані.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if user.role in ('admin', 'manager', 'mechanic') and order.status not in ('completed', 'cancelled') %}
+    <form method="post" action="{{ url_for('order_add_part', order_id=order.order_id) }}" class="filters" style="margin-top:14px;">
+      <select name="part_id" style="flex:1; min-width:200px;" required>
+        <option value="">+ Додати запчастину</option>
+        {% for p in all_parts %}
+        <option value="{{ p.part_id }}">{{ p.name }} [зал: {{ p.stock_quantity }}] ({{ "%.0f"|format(p.unit_price) }} ₴)</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="quantity" value="1" min="1" style="width:76px;">
+      <button type="submit" class="btn btn-primary btn-sm">Списати</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

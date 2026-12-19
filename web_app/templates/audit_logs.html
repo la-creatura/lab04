@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Аудит і бекапи{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Журнал аудиту та резервне копіювання</h1>
+    <p>Повна історія операцій у системі та керування дампами PostgreSQL</p>
+  </div>
+  {% if user.role == 'admin' %}
+  <form method="post" action="{{ url_for('trigger_backup') }}">
+    <button type="submit" class="btn btn-primary">Створити резервну копію (pg_dump)</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Наявні резервні копії</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Файл</th><th>Розмір</th><th>Створено</th></tr></thead>
+      <tbody>
+        {% for b in backups %}
+        <tr>
+          <td class="mono">{{ b.name }}</td>
+          <td>{{ b.size_kb }} КБ</td>
+          <td class="muted">{{ b.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">Резервних копій ще не створювалося.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Останні 100 подій системи</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Час</th><th>Користувач</th><th>Дія</th><th>Сутність</th><th>Деталі</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td class="muted mono">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td class="mono">{{ l.username }}</td>
+          <td><span class="badge badge-blue">{{ l.action }}</span></td>
+          <td>{{ l.entity_type }}{% if l.entity_id %} #{{ l.entity_id }}{% endif %}</td>
+          <td>{{ l.details or '—' }}</td>
+          <td class="mono muted">{{ l.ip_address or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Журнал порожній.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

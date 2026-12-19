@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Реєстрація — AutoCare Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1>Створення акаунта</h1>
+      <p class="subtitle">Нові користувачі отримують роль «Гість» (viewer).</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alerts">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" data-validate="true">
+        <div class="form-field">
+          <label for="username">Логін</label>
+          <input id="username" name="username" type="text" required data-rule="minlen" data-min="3">
+        </div>
+        <div class="form-field">
+          <label for="full_name">Повне ім'я</label>
+          <input id="full_name" name="full_name" type="text" required data-rule="minlen" data-min="2">
+        </div>
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required data-rule="email">
+        </div>
+        <div class="form-field">
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" required data-rule="minlen" data-min="6">
+        </div>
+        <div class="form-field">
+          <label for="confirm_password">Підтвердження пароля</label>
+          <input id="confirm_password" name="confirm_password" type="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Зареєструватися</button>
+      </form>
+
+      <p class="muted" style="margin-top:16px; font-size:0.86rem; text-align:center;">
+        Вже є акаунт? <a href="{{ url_for('login') }}">Увійти</a>
+      </p>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</body>
+</html>

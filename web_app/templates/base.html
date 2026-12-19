@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AutoCare Pro{% endblock %} — Система обліку автосервісу</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          AutoCare Pro
+          <small>PostgreSQL • Flask</small>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Дашборд</a>
+        <a href="{{ url_for('orders_list') }}" class="{{ 'active' if request.endpoint in ('orders_list', 'order_new', 'order_detail') else '' }}">Замовлення</a>
+        <a href="{{ url_for('clients_list') }}" class="{{ 'active' if request.endpoint in ('clients_list', 'client_new', 'client_edit') else '' }}">Клієнти</a>
+        <a href="{{ url_for('vehicles_list') }}" class="{{ 'active' if request.endpoint in ('vehicles_list', 'vehicle_new') else '' }}">Автомобілі</a>
+        <a href="{{ url_for('services_list') }}" class="{{ 'active' if request.endpoint == 'services_list' else '' }}">Послуги</a>
+        <a href="{{ url_for('parts_list') }}" class="{{ 'active' if request.endpoint == 'parts_list' else '' }}">Склад запчастин</a>
+        <a href="{{ url_for('analytics') }}" class="{{ 'active' if request.endpoint == 'analytics' else '' }}">Аналітика</a>
+        {% if user and user.role in ('admin', 'manager') %}
+        <a href="{{ url_for('audit_logs') }}" class="{{ 'active' if request.endpoint == 'audit_logs' else '' }}">Аудит і бекапи</a>
+        {% endif %}
+      </nav>
+
+      {% if user %}
+      <div class="sidebar-footer">
+        <strong>{{ user.full_name }}</strong>
+        <span class="muted">{{ user.username }}</span>
+        <div><span class="role-tag">{{ roles_label.get(user.role, user.role) }}</span></div>
+        <div style="margin-top: 10px;">
+          <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center;">Вийти</a>
+        </div>
+      </div>
+      {% endif %}
+    </aside>
+
+    <main class="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alerts">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</body>
+</html>

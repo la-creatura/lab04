@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Огляд автосервісу</h1>
+    <p>Актуальні показники замовлень, виручки та складу в реальному часі</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('export_report', fmt='excel') }}" class="btn btn-secondary">Експорт Excel</a>
+    <a href="{{ url_for('export_report', fmt='pdf') }}" class="btn btn-secondary">Експорт PDF</a>
+    {% if user.role in ('admin', 'manager') %}
+    <a href="{{ url_for('order_new') }}" class="btn btn-primary">+ Нове замовлення</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card green">
+    <div class="kpi-label">Загальна виручка</div>
+    <div class="kpi-value">{{ "%.0f"|format(stats.total_revenue) }} ₴</div>
+  </div>
+  <div class="kpi-card amber">
+    <div class="kpi-label">Активні замовлення</div>
+    <div class="kpi-value">{{ stats.active_orders }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Виконано</div>
+    <div class="kpi-value">{{ stats.completed_orders }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Клієнти / Авто</div>
+    <div class="kpi-value">{{ stats.clients_count }} / {{ stats.vehicles_count }}</div>
+  </div>
+  <div class="kpi-card {{ 'red' if stats.low_stock_count > 0 else '' }}">
+    <div class="kpi-label">Низький залишок</div>
+    <div class="kpi-value">{{ stats.low_stock_count }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Динаміка виручки</h2></div>
+    {% if revenue_chart %}
+      <img class="chart-img" src="data:image/png;base64,{{ revenue_chart }}" alt="Помісячна виручка">
+    {% else %}
+      <p class="muted">Недостатньо даних для побудови графіка.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Статуси замовлень</h2></div>
+    {% if status_chart %}
+      <img class="chart-img" src="data:image/png;base64,{{ status_chart }}" alt="Статуси замовлень">
+    {% else %}
+      <p class="muted">Недостатньо даних для побудови графіка.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2>Останні замовлення</h2>
+      <a href="{{ url_for('orders_list') }}" class="btn btn-secondary btn-sm">Усі →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Клієнт / Авто</th><th>Статус</th><th class="text-right">Сума</th></tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+          {% set label, cls = status_meta.get(o.status, (o.status, 'badge-blue')) %}
+          <tr>
+            <td><a href="{{ url_for('order_detail', order_id=o.order_id) }}">#{{ o.order_id }}</a></td>
+            <td>
+              <strong>{{ o.client_name }}</strong><br>
+              <span class="muted">{{ o.vehicle_name }} • {{ o.license_plate }}</span>
+            </td>
+            <td><span class="badge {{ cls }}">{{ label }}</span></td>
+            <td class="text-right mono">{{ "%.2f"|format(o.total_amount) }} ₴</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Потрібно дозамовити на склад</h2>
+      <a href="{{ url_for('parts_list', low=1) }}" class="btn btn-secondary btn-sm">Склад →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Запчастина</th><th>Залишок</th><th>Мін.</th><th>Постачальник</th></tr>
+        </thead>
+        <tbody>
+          {% for p in low_stock %}
+          <tr>
+            <td>
+              <strong>{{ p.part_name }}</strong><br>
+              <span class="mono muted">{{ p.sku }}</span>
+            </td>
+            <td><span class="badge badge-red">{{ p.stock_quantity }} шт</span></td>
+            <td class="muted">{{ p.min_stock_level }}</td>
+            <td>{{ p.supplier_name }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">Усі запчастини в достатній кількості.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

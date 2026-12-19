@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Додавання автомобіля{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Додавання автомобіля</h1>
+    <p>Тригер PostgreSQL автоматично нормалізує VIN та держномер до верхнього регістру</p>
+  </div>
+  <a href="{{ url_for('vehicles_list') }}" class="btn btn-secondary">← Назад</a>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <form method="post" data-validate="true">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="client_id">Власник *</label>
+        <select id="client_id" name="client_id" required>
+          <option value="">— Оберіть клієнта —</option>
+          {% for c in clients %}
+          <option value="{{ c.client_id }}">{{ c.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="make">Марка *</label>
+        <input id="make" name="make" required data-rule="minlen" data-min="2" placeholder="Toyota">
+      </div>
+      <div class="form-field">
+        <label for="model">Модель *</label>
+        <input id="model" name="model" required placeholder="Camry">
+      </div>
+      <div class="form-field">
+        <label for="year">Рік випуску *</label>
+        <input id="year" name="year" type="number" required data-rule="year" placeholder="2020">
+      </div>
+      <div class="form-field">
+        <label for="vin">VIN-код (17 символів) *</label>
+        <input id="vin" name="vin" required data-rule="vin" maxlength="17" class="mono" placeholder="4T1B11HK5KU100099">
+      </div>
+      <div class="form-field">
+        <label for="license_plate">Держномер *</label>
+        <input id="license_plate" name="license_plate" required data-rule="minlen" data-min="4" class="mono" placeholder="AC1234XX">
+      </div>
+      <div class="form-field">
+        <label for="color">Колір</label>
+        <input id="color" name="color" placeholder="Чорний">
+      </div>
+      <div class="form-field">
+        <label for="mileage">Пробіг (км)</label>
+        <input id="mileage" name="mileage" type="number" min="0" value="0">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">Додати авто</button>
+      <a href="{{ url_for('vehicles_list') }}" class="btn btn-secondary">Скасувати</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

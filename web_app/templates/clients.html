@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Клієнти{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Клієнти</h1>
+    <p>База власників транспортних засобів</p>
+  </div>
+  {% if user.role in ('admin', 'manager') %}
+  <a href="{{ url_for('client_new') }}" class="btn btn-primary">+ Додати клієнта</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="Пошук за ім'ям, телефоном, email..." style="min-width:280px;">
+    <button type="submit" class="btn btn-secondary">Знайти</button>
+    <a href="{{ url_for('clients_list') }}" class="btn btn-secondary">Скинути</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>ПІБ</th><th>Телефон</th><th>Email</th><th>Адреса</th><th>Авто</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        <tr>
+          <td class="mono">{{ c.client_id }}</td>
+          <td><strong>{{ c.last_name }} {{ c.first_name }}</strong></td>
+          <td class="mono">{{ c.phone }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td class="muted">{{ c.address or '—' }}</td>
+          <td><span class="badge badge-blue">{{ c.vehicles_count }}</span></td>
+          <td class="text-right">
+            {% if user.role in ('admin', 'manager') %}
+            <a href="{{ url_for('client_edit', client_id=c.client_id) }}" class="btn btn-secondary btn-sm">Редагувати</a>
+            {% endif %}
+            {% if user.role == 'admin' %}
+            <form method="post" action="{{ url_for('client_delete', client_id=c.client_id) }}" style="display:inline;" data-confirm="Видалити клієнта {{ c.last_name }} {{ c.first_name }}?">
+              <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted">Клієнтів не знайдено.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

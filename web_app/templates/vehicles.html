@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Автомобілі{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Автомобілі клієнтів</h1>
+    <p>Облік транспортних засобів, VIN-кодів та пробігу</p>
+  </div>
+  {% if user.role in ('admin', 'manager') %}
+  <a href="{{ url_for('vehicle_new') }}" class="btn btn-primary">+ Додати авто</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="Пошук: марка, модель, номер, VIN..." style="min-width:280px;">
+    <button type="submit" class="btn btn-secondary">Знайти</button>
+    <a href="{{ url_for('vehicles_list') }}" class="btn btn-secondary">Скинути</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Авто</th><th>Рік</th><th>Держномер</th><th>VIN</th><th>Пробіг</th><th>Власник</th></tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+        <tr>
+          <td><strong>{{ v.make }} {{ v.model }}</strong><br><span class="muted">{{ v.color or '' }}</span></td>
+          <td>{{ v.year }}</td>
+          <td class="mono">{{ v.license_plate }}</td>
+          <td class="mono muted">{{ v.vin }}</td>
+          <td>{{ "{:,}".format(v.mileage).replace(",", " ") }} км</td>
+          <td>{{ v.client_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Автомобілів не знайдено.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

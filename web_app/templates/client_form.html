@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редагування клієнта' if client and client.client_id else 'Новий клієнт' }}{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>{{ 'Редагування клієнта' if client and client.client_id else 'Додавання нового клієнта' }}</h1>
+    <p>Дані перевіряються на клієнті (JS) та на сервері (Flask + PostgreSQL)</p>
+  </div>
+  <a href="{{ url_for('clients_list') }}" class="btn btn-secondary">← Назад</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+  <form method="post" data-validate="true">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="first_name">Ім'я *</label>
+        <input id="first_name" name="first_name" required data-rule="minlen" data-min="2" value="{{ client.first_name if client else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="last_name">Прізвище *</label>
+        <input id="last_name" name="last_name" required data-rule="minlen" data-min="2" value="{{ client.last_name if client else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="phone">Телефон *</label>
+        <input id="phone" name="phone" required data-rule="phone" placeholder="+380671234567" value="{{ client.phone if client else '' }}">
+      </div>
+      <div class="form-field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" data-rule="email" value="{{ client.email or '' if client else '' }}">
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="address">Адреса</label>
+      <input id="address" name="address" value="{{ client.address or '' if client else '' }}">
+    </div>
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">Зберегти</button>
+      <a href="{{ url_for('clients_list') }}" class="btn btn-secondary">Скасувати</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Склад запчастин{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Склад запчастин</h1>
+    <p>Залишки, мінімальні пороги та оперативне поповнення складу</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('parts_list') }}" class="btn {{ 'btn-primary' if not low_only else 'btn-secondary' }}">Усі позиції</a>
+    <a href="{{ url_for('parts_list', low=1) }}" class="btn {{ 'btn-primary' if low_only else 'btn-secondary' }}">Лише дефіцит</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>SKU</th><th>Назва</th><th>Бренд</th><th>Постачальник</th><th class="text-right">Ціна</th><th>Залишок</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for p in parts %}
+        <tr>
+          <td class="mono">{{ p.sku }}</td>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>{{ p.brand or '—' }}</td>
+          <td class="muted">{{ p.supplier_name }}</td>
+          <td class="text-right mono">{{ "%.2f"|format(p.unit_price) }} ₴</td>
+          <td>
+            {% if p.stock_quantity <= p.min_stock_level %}
+              <span class="badge badge-red">{{ p.stock_quantity }} / мін {{ p.min_stock_level }}</span>
+            {% else %}
+              <span class="badge badge-green">{{ p.stock_quantity }} шт</span>
+            {% endif %}
+          </td>
+          <td class="text-right">
+            {% if user.role in ('admin', 'manager') %}
+            <form method="post" action="{{ url_for('part_restock', part_id=p.part_id) }}" style="display:inline-flex; gap:6px; align-items:center;">
+              <input type="number" name="amount" value="5" min="1" style="width:66px; padding:4px 8px;">
+              <button type="submit" class="btn btn-secondary btn-sm">+ Прихід</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted">Немає позицій для відображення.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Каталог послуг{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Каталог послуг</h1>
+    <p>Згруповані за категоріями види робіт та базові ціни</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Категорія</th><th>Послуга</th><th>Опис</th><th>Тривалість</th><th class="text-right">Базова ціна</th></tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+        <tr>
+          <td><span class="badge badge-purple">{{ s.category_name }}</span></td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td class="muted">{{ s.description or '—' }}</td>
+          <td>{{ s.duration_minutes }} хв</td>
+          <td class="text-right mono">{{ "%.2f"|format(s.base_price) }} ₴</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
